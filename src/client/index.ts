@@ -55,6 +55,11 @@ import { hasArchiveSessionDelete } from './archive-session-delete.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface SlotMap {
+    'sidebar.managed-tasks': {
+      kind: 'single'
+      scope: 'root'
+      owner: { openSession: (sessionId: SessionId) => boolean | void }
+    }
     'sidebar.codex.panellist': SlotMap['sidebar.panellist']
     'sidebar.codex.workspaces': SlotMap['sidebar.workspaces']
     'sidebar.codex.schedule': SlotMap['sidebar.schedule']
@@ -174,6 +179,7 @@ export function apply(ctx: ClientContext): void {
     [WORKSPACE_DIRECTORY_FLOW]: { kind: 'single' as const, scope: 'root' as const },
     'sidebar.channels': { kind: 'single' as const, scope: 'root' as const },
     'sidebar.schedule': { kind: 'single' as const, scope: 'root' as const },
+    'sidebar.managed-tasks': { kind: 'single' as const, scope: 'root' as const },
   }
   const sharedSidebarChildren = {
     'sidebar.panellist': { kind: 'list' as const, scope: 'root' as const },

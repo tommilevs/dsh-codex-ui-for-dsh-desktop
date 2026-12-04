@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.45-desktop.2
+
+- Add Chats and Under control sub-tabs inside Tasks when Harness Relay Plus
+  provides the managed-task slot. Preserve the ordinary workspace chat tree and
+  keep Channels/Schedule navigation unchanged.
+
 ## 1.1.45 (2026-10-20)
 
 - Restore macOS window-drag regions in the sidebar header and the top safe area of Settings, while keeping buttons and inputs interactive (#46).

@@ -1,5 +1,5 @@
 /** 读取侧栏配套插槽是否已被其他插件实际注册。 */
-export type CompanionSlotName = 'sidebar.channels' | 'sidebar.schedule'
+export type CompanionSlotName = 'sidebar.channels' | 'sidebar.schedule' | 'sidebar.managed-tasks'
 
 export type SlotOccupancySource = {
   entriesOfSlot?: (name: CompanionSlotName) => readonly unknown[]
@@ -10,6 +10,7 @@ export type SlotOccupancySource = {
 export type CompanionTabAvailability = {
   readonly channels: boolean
   readonly schedule: boolean
+  readonly managed?: boolean
 }
 
 export const EMPTY_COMPANION_TABS: CompanionTabAvailability = {
@@ -43,11 +44,12 @@ export function companionTabAvailability(slots: SlotOccupancySource | undefined)
   return {
     channels: slotHasEntries(slots, 'sidebar.channels'),
     schedule: slotHasEntries(slots, 'sidebar.schedule'),
+    ...(slotHasEntries(slots, 'sidebar.managed-tasks') ? { managed: true } : {}),
   }
 }
 
 export function sameCompanionTabs(left: CompanionTabAvailability, right: CompanionTabAvailability): boolean {
-  return left.channels === right.channels && left.schedule === right.schedule
+  return left.channels === right.channels && left.schedule === right.schedule && left.managed === right.managed
 }
 
 /** 给 React useSyncExternalStore 用的配套页签快照源。 */
@@ -67,9 +69,11 @@ export function createCompanionTabSource(slots: SlotOccupancySource | undefined)
       if (slots === undefined || typeof slots.subscribe !== 'function') return () => {}
       const offChannels = slots.subscribe('sidebar.channels', onStoreChange)
       const offSchedule = slots.subscribe('sidebar.schedule', onStoreChange)
+      const offManaged = slots.subscribe('sidebar.managed-tasks', onStoreChange)
       return () => {
         offChannels?.()
         offSchedule?.()
+        offManaged?.()
       }
     },
   }

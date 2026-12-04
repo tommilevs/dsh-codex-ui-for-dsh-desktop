@@ -26,6 +26,7 @@ const both = {
   },
 }
 assert.deepEqual(companionTabAvailability(both), { channels: true, schedule: true })
+assert.deepEqual(companionTabAvailability({ entries: name => name === 'sidebar.managed-tasks' ? [{}] : [] }), { channels: false, schedule: false, managed: true })
 
 const listeners: Array<() => void> = []
 const source = createCompanionTabSource({
@@ -42,6 +43,6 @@ const first = source.getSnapshot()
 assert.deepEqual(first, { channels: false, schedule: true })
 assert.equal(source.getSnapshot(), first)
 const off = source.subscribe(() => {})
-assert.equal(listeners.length, 2)
+assert.equal(listeners.length, 3)
 off()
 assert.equal(listeners.length, 0)
