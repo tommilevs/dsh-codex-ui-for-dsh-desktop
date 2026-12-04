@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.45-desktop.6
+
+- Defer startup deep-link selection until native list notification callbacks finish; prevent reentrant saved-session restoration from replacing the requested chat. Cancel queued selection on plugin disposal.
+
 ## 1.1.45-desktop.5
 
 - Wait for both native workspace and session baselines before opening startup links, preventing saved workspace selection from replacing the target.

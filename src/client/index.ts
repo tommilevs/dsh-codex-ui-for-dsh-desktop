@@ -382,8 +382,9 @@ export function apply(ctx: ClientContext): void {
       } catch {}
     }
     let opened = false
+    let disposed = false
     const openDeepLink = (): void => {
-      if (opened) return
+      if (opened || disposed) return
       if (ctx.sessions.list.getSnapshot().phase !== 'ready' || ctx.workspaces.list.getSnapshot().phase !== 'ready') return
       const decision = deepLinkAction(ctx.sessions.list.getSnapshot().byId, isSessionArchived(ctx, sessionId), sessionId)
       if (decision === 'wait') return
@@ -396,10 +397,12 @@ export function apply(ctx: ClientContext): void {
       }
       if (!openConversation(ctx, ctx.layout, sessionId)) cleanSessionDeepLink()
     }
-    openDeepLink()
-    const stopSessions = ctx.sessions.list.subscribe(openDeepLink)
-    const stopWorkspaces = ctx.workspaces.list.subscribe(openDeepLink)
-    return () => { stopSessions(); stopWorkspaces() }
+    // Finish native list/restoration callbacks before committing explicit navigation.
+    const schedule = () => queueMicrotask(openDeepLink)
+    schedule()
+    const stopSessions = ctx.sessions.list.subscribe(schedule)
+    const stopWorkspaces = ctx.workspaces.list.subscribe(schedule)
+    return () => { disposed = true; stopSessions(); stopWorkspaces() }
   }, 'michengai-codex-ui: session deep link')
 
   ctx.slots.inject('settings.section', () => ctx.slots.register({
