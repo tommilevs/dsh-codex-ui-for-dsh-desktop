@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.45-desktop.5
+
+- Wait for both native workspace and session baselines before opening startup links, preventing saved workspace selection from replacing the target.
+
+## 1.1.45-desktop.4
+
+- Explicit chat navigation supersedes unfinished workspace restoration, so a
+  startup deep link cannot be replaced by the previously selected conversation.
+
+## 1.1.45-desktop.3
+
+- Accept legacy `sessionId` chat links alongside native `session` links, opening
+  the target from its loaded native identity after application startup.
+
 ## 1.1.45-desktop.2
 
 - Add Chats and Under control sub-tabs inside Tasks when Harness Relay Plus

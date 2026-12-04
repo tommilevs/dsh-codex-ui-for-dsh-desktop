@@ -5,11 +5,22 @@ export function openConversation(host: HostSessionAccess, layout: object, id: st
 export function openConversation(host: object, layout: object, id: string): boolean
 export function openConversation(host: object, layout: object, id: string): boolean {
   const opened = openHostSession(host, id)
-  if (opened) selectGlobalPanel(layout, null)
+  if (opened) {
+    // Supersede an asynchronous startup/workspace restoration even when the
+    // global panel is already null (selectPanel alone may otherwise be a no-op).
+    if ('beginNavigation' in layout && typeof layout.beginNavigation === 'function') layout.beginNavigation()
+    selectGlobalPanel(layout, null)
+  }
   return opened
 }
 
 export type DeepLinkAction = 'clean' | 'wait' | 'open'
+
+/** Native session links plus the legacy parameter emitted by older Relay UIs. */
+export function sessionIdFromUrl(href: string): string | null {
+  const params = new URL(href).searchParams
+  return params.get('session') || params.get('sessionId')
+}
 
 /** 归档判断必须先于 byId：已释放的归档会话不在 byId，直接 wait 会让深链永远清不掉。 */
 export function deepLinkAction(byId: Record<string, unknown>, archived: boolean, sessionId: string): DeepLinkAction {

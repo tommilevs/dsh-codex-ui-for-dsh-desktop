@@ -184,7 +184,7 @@ test('发布补丁不静态停用官方首消息标题 LLM', () => {
   expect(plugin).toMatch(/export const name = 'michengai-codex-ui-session-title'/)
   expect(plugin).toMatch(/export const inject = \['sessionTitle', 'llm', 'loader'\]/)
   expect(plugin).toMatch(/startSessionTitleLifecycle/)
-  expect(patch).toMatch(/id: michengai-codex-ui-session-title\s+name: '@michengai\/dsh-codex-ui\/session-title'/)
+  expect(patch).toMatch(/id: michengai-codex-ui-session-title\s+name: '@tommilevs\/dsh-codex-ui-for-dsh-desktop\/session-title'/)
   expect(readFileSync('src/index.ts', 'utf8')).not.toMatch(/registerSessionTitleProvider/)
   expect(readFileSync('src/session-title-provider.ts', 'utf8')).not.toMatch(/titleDiag|DCU_TITLE_LOG|session-title-diag|Reflect\.get/)
   expect(readFileSync('src/session-title-plugin.ts', 'utf8')).toMatch(/ctx\.effect\(\(\) => lifecycle\.dispose/)

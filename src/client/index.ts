@@ -1,4 +1,4 @@
-import { deepLinkAction, openConversation, openConversationWithDraft, selectGlobalPanel } from './session-navigation.ts'
+import { deepLinkAction, openConversation, openConversationWithDraft, selectGlobalPanel, sessionIdFromUrl } from './session-navigation.ts'
 import { createNavigationHistory } from './navigation-history.ts'
 import { createWorkspaceShortcutSource } from './workspace-shortcuts.ts'
 import { registerWorkspaceDirectoryFlow, WORKSPACE_DIRECTORY_FLOW } from './workspace-directory-flow.ts'
@@ -371,18 +371,20 @@ export function apply(ctx: ClientContext): void {
 
   ctx.effect(() => {
     if (typeof window === 'undefined') return () => {}
-    const sessionId = new URL(window.location.href).searchParams.get('session') as SessionId | null
+    const sessionId = sessionIdFromUrl(window.location.href) as SessionId | null
     if (sessionId === null || sessionId === '') return () => {}
     const cleanSessionDeepLink = (): void => {
       try {
         const currentUrl = new URL(window.location.href)
         currentUrl.searchParams.delete('session')
+        currentUrl.searchParams.delete('sessionId')
         window.history.replaceState(null, '', currentUrl.pathname + currentUrl.search + currentUrl.hash)
       } catch {}
     }
     let opened = false
     const openDeepLink = (): void => {
       if (opened) return
+      if (ctx.sessions.list.getSnapshot().phase !== 'ready' || ctx.workspaces.list.getSnapshot().phase !== 'ready') return
       const decision = deepLinkAction(ctx.sessions.list.getSnapshot().byId, isSessionArchived(ctx, sessionId), sessionId)
       if (decision === 'wait') return
       opened = true
@@ -395,7 +397,9 @@ export function apply(ctx: ClientContext): void {
       if (!openConversation(ctx, ctx.layout, sessionId)) cleanSessionDeepLink()
     }
     openDeepLink()
-    return ctx.sessions.list.subscribe(openDeepLink)
+    const stopSessions = ctx.sessions.list.subscribe(openDeepLink)
+    const stopWorkspaces = ctx.workspaces.list.subscribe(openDeepLink)
+    return () => { stopSessions(); stopWorkspaces() }
   }, 'michengai-codex-ui: session deep link')
 
   ctx.slots.inject('settings.section', () => ctx.slots.register({

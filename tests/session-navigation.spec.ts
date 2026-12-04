@@ -1,6 +1,22 @@
 import { expect, test } from 'vitest'
-import { deepLinkAction, openConversation, selectGlobalPanel } from '../src/client/session-navigation.ts'
+import { deepLinkAction, openConversation, selectGlobalPanel, sessionIdFromUrl } from '../src/client/session-navigation.ts'
 import { isSessionArchived } from '../src/client/session-host.ts'
+
+test('session links accept legacy Relay URLs and prefer the native session parameter', () => {
+  expect(sessionIdFromUrl('https://dsh.test/?session=architect')).toBe('architect')
+  expect(sessionIdFromUrl('https://dsh.test/?sessionId=worker')).toBe('worker')
+  expect(sessionIdFromUrl('https://dsh.test/?session=architect&sessionId=worker')).toBe('architect')
+  expect(sessionIdFromUrl('https://dsh.test/')).toBeNull()
+})
+
+test('opening a deep link supersedes an unfinished startup restoration', async () => {
+  const restoration = new AbortController()
+  let current = 'saved-chat'
+  const lateRestore = Promise.resolve().then(() => { if (!restoration.signal.aborted) current = 'saved-chat' })
+  expect(openConversation({ sessions: { open(id: string) { current = id } } }, { beginNavigation() { restoration.abort() }, selectPanel() {} }, 'linked-chat')).toBe(true)
+  await lateRestore
+  expect(current).toBe('linked-chat')
+})
 
 test('打开已归档会话时直接拦截并返回 false，防止已释放引用击穿 React 渲染树', () => {
   const actions: unknown[] = []
